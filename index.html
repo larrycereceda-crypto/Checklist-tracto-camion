@@ -111,20 +111,18 @@ main{padding:0 0 130px}
         <select id="tipoIn"><option>Diario</option><option>Semanal</option><option>Mensual</option><option>Anual</option></select>
       </label>
     </div>
-    <div class="patente" style="grid-template-columns:repeat(3,1fr)">
-      <button type="button" class="save" id="addEmp" style="margin:0;background:#fff;color:var(--teal-d);border:1px solid var(--teal)">+ Empresa</button>
-      <button type="button" class="save" id="addPat" style="margin:0;background:#fff;color:var(--teal-d);border:1px solid var(--teal)">+ Patente</button>
-      <button type="button" class="save" id="addCon" style="margin:0;background:#fff;color:var(--teal-d);border:1px solid var(--teal)">+ Conductor</button>
+    <div class="patente" style="grid-template-columns:1fr">
+      <button type="button" class="save" id="toggleAdd" style="margin:0;background:#fff;color:var(--teal-d);border:1px solid var(--teal)">+ Agregar camión</button>
     </div>
     <div class="patente" id="addBox" hidden>
-      <label class="field" id="fEmpresaNew">Nombre de la empresa<input id="nEmpresa" autocomplete="off"></label>
-      <label class="field" id="fEmpresaRef">Empresa<select id="nEmpresaSel"></select></label>
-      <label class="field" id="fPatente">Patente<input id="nPatente" autocomplete="off" autocapitalize="characters"></label>
-      <label class="field" id="fConductor">Nombre del conductor<input id="nConductor" autocomplete="off"></label>
+      <label class="field">Empresa<input id="nEmpresa" list="listEmpresas" autocomplete="off"></label>
+      <label class="field">Patente<input id="nPatente" autocomplete="off" autocapitalize="characters"></label>
+      <label class="field" style="grid-column:1/-1">Conductor<input id="nConductor" autocomplete="off"></label>
       <div style="grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <button type="button" class="save" id="btnAddCam" style="margin:0">Guardar</button>
+        <button type="button" class="save" id="btnAddCam" style="margin:0">Guardar camión</button>
         <span class="note" id="camMsg" style="margin:0"></span>
       </div>
+      <datalist id="listEmpresas"></datalist>
     </div>
     <div class="tabs" id="tabs"></div>
     <div id="sec"></div>

@@ -18,25 +18,13 @@ service cloud.firestore {
         && request.resource.data.patente is string && request.resource.data.fecha is string;
       allow delete: if false;
     }
-    // Catálogo: empresas, patentes y conductores.
-    match /empresas/{id} {
-      allow read: if request.auth != null;
-      allow create, update: if request.auth != null
-        && request.resource.data.nombre is string && request.resource.data.nombre.size() > 0;
-      allow delete: if false;
-    }
-    match /patentes/{id} {
+    // Catálogo de empresas, patentes y conductores.
+    match /camiones/{id} {
       allow read: if request.auth != null;
       allow create, update: if request.auth != null
         && request.resource.data.empresa is string && request.resource.data.empresa.size() > 0
-        && request.resource.data.patente is string && request.resource.data.patente.size() > 0;
-      allow delete: if false;
-    }
-    match /conductores/{id} {
-      allow read: if request.auth != null;
-      allow create, update: if request.auth != null
-        && request.resource.data.empresa is string && request.resource.data.empresa.size() > 0
-        && request.resource.data.nombre is string && request.resource.data.nombre.size() > 0;
+        && request.resource.data.patente is string && request.resource.data.patente.size() > 0
+        && request.resource.data.conductor is string && request.resource.data.conductor.size() > 0;
       allow delete: if false;
     }
   }
