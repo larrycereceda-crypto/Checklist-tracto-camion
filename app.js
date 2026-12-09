@@ -424,7 +424,11 @@
   }
   function startCamiones(){
     if (unsubCam) unsubCam();
-    const fail = err => setStatus("err", "Error de catálogo: " + (err.code || err.message));
+    const fail = err => {
+      setStatus("err", "Error de catálogo: " + (err.code || err.message));
+      $("#seedBox").hidden = false;
+      $("#seedMsg").textContent = "No se pudo cargar empresas, patentes o conductores (" + (err.code || err.message) + "). Revise que las reglas de Firestore estén publicadas.";
+    };
     const u1 = db.collection("empresas").onSnapshot({ includeMetadataChanges: true }, s => {
       EMPRESAS = s.docs.map(d => d.data().nombre).filter(Boolean); catFromCache = s.metadata.fromCache; refrescarCatalogo();
     }, fail);
