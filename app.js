@@ -152,6 +152,7 @@
     $("#secLabel").textContent = "Sección " + (S.sec + 1) + " de " + SECTIONS.length;
     $("#prev").disabled = S.sec === 0;
     $("#next").hidden = last; $("#save").hidden = !last; $("#firmaWrap").hidden = !last;
+    $("#encabezado").hidden = S.sec !== 0;
   }
   function go(i){ S.sec = Math.max(0, Math.min(SECTIONS.length - 1, i)); renderSection(); window.scrollTo(0, 0); }
 
