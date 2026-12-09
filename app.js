@@ -151,7 +151,7 @@
     const last = S.sec === SECTIONS.length - 1;
     $("#secLabel").textContent = "Sección " + (S.sec + 1) + " de " + SECTIONS.length;
     $("#prev").disabled = S.sec === 0;
-    $("#next").hidden = last; $("#save").hidden = !last;
+    $("#next").hidden = last; $("#save").hidden = !last; $("#firmaWrap").hidden = !last;
   }
   function go(i){ S.sec = Math.max(0, Math.min(SECTIONS.length - 1, i)); renderSection(); window.scrollTo(0, 0); }
 
@@ -164,6 +164,7 @@
     const faltan = [];
     SECTIONS.forEach((s, si) => (s.items || []).forEach(it => { if (!it.optional && S.vals[it.k] === undefined) faltan.push({ si, it }); }));
     if (faltan.length) return { err: "Faltan " + faltan.length + " ítems por responder. Primero: " + faltan[0].it.label, sec: faltan[0].si };
+    if (!firmaDibujada) return { err: "Falta la firma del conductor.", sec: SECTIONS.length - 1 };
     const alertas = ALL_ITEMS.filter(it => isBad(it, S.vals[it.k])).map(it => it.label);
     const avisos = [];
     const now = new Date();
@@ -172,7 +173,7 @@
       id: "r" + now.getTime().toString(36) + Math.random().toString(36).slice(2, 7),
       empresa, patente, marca: $("#marcaIn").value.trim(), modelo: $("#modeloIn").value.trim(), conductor: $("#conductorIn").value,
       tipo: $("#tipoIn").value, fecha: ymd(now), hora: hm(now),
-      items: { ...S.vals },
+      items: { ...S.vals }, firma: firmaDataURL(),
       estado: alertas.length ? "NO OPERAR" : "OPERATIVO",
       alertas, avisos, creado: now.toISOString(), registrado_por: user
     }};
@@ -209,7 +210,7 @@
     box.hidden = false;
   }
   function resetForm(){
-    S.sec = 0; S.vals = {};
+    S.sec = 0; S.vals = {}; limpiarFirma();
     $("#empresaIn").value = ""; $("#patenteIn").value = ""; $("#marcaIn").value = ""; $("#modeloIn").value = ""; $("#conductorIn").value = ""; $("#tipoIn").value = "Diario";
     fillFormSelects();
     $("#result").hidden = true; $("#sec").hidden = false; $("#tabs").hidden = false; $("#msg").hidden = false; $("#bar").hidden = false;
@@ -481,12 +482,38 @@
     cell(tr, "SI " + (r.estado === "OPERATIVO" ? "X" : ""), "c");
     cell(tr, "NO " + (r.estado === "NO OPERAR" ? "X" : ""), "c");
     tr = fin.insertRow(); const nota = cell(tr, "Nota. Si el equipo no se encuentra operativo, no utilizar, etiquetar fuera de servicio y dar aviso a supervisor"); nota.colSpan = 3;
-    tr = fin.insertRow(); cell(tr, "Realizado por (refiere conductor): " + (r.conductor || ""), "lbl"); cell(tr, "Firma", "lbl").colSpan = 2;
+    tr = fin.insertRow(); cell(tr, "Realizado por (refiere conductor): " + (r.conductor || ""), "lbl");
+    const fc = cell(tr, "Firma", "lbl"); fc.colSpan = 2;
+    if (r.firma){ const im = document.createElement("img"); im.src = r.firma; im.style.height = "48px"; im.style.display = "block"; fc.appendChild(im); }
     box.appendChild(fin);
 
     if ((r.alertas || []).length){ const pa = document.createElement("p"); pa.className = "nota"; pa.textContent = "Fallas registradas: " + r.alertas.join("; "); box.appendChild(pa); }
     window.print();
   }
+
+  /* ---------- firma del conductor ---------- */
+  let firmaDibujada = false;
+  function setupFirma(){
+    const cv = $("#firmaCv"), ctx = cv.getContext("2d");
+    ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.strokeStyle = "#111";
+    const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+    let last = null;
+    cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); last = pos(e); };
+    cv.onpointermove = e => {
+      if (!last) return;
+      const p = pos(e);
+      ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
+      last = p; firmaDibujada = true;
+    };
+    cv.onpointerup = cv.onpointercancel = () => { last = null; };
+    $("#firmaLimpiar").onclick = limpiarFirma;
+  }
+  function limpiarFirma(){
+    const cv = $("#firmaCv");
+    if (cv) cv.getContext("2d").clearRect(0, 0, cv.width, cv.height);
+    firmaDibujada = false;
+  }
+  function firmaDataURL(){ return firmaDibujada ? $("#firmaCv").toDataURL("image/png") : ""; }
 
   /* ---------- resumen diario por equipo (alimenta dashboard.html) ---------- */
   function guardarResumen(rec){
@@ -535,6 +562,7 @@
     db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
 
     renderSection();
+    setupFirma();
     $("#prev").onclick = () => go(S.sec - 1);
     $("#next").onclick = () => go(S.sec + 1);
     $("#save").onclick = guardar;
