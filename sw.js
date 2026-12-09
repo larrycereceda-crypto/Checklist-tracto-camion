@@ -1,5 +1,5 @@
 /* Service worker: la app funciona sin señal. Cachea el shell y los SDK de Firebase. */
-const VERSION = "checklist-v4";
+const VERSION = "checklist-v5";
 const SHELL = [
   "./",
   "./index.html",
@@ -7,6 +7,8 @@ const SHELL = [
   "./firebase-config.js",
   "./manifest.json",
   "./icon.svg",
+  "./dashboard.html",
+  "./dashboard.js",
   "./img/camion-semirremolque.png"
 ];
 const CDN = [

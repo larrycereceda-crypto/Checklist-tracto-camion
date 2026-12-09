@@ -206,6 +206,8 @@
     db.collection(COL).doc(b.rec.id).set(b.rec).catch(e => {
       setStatus("err", "Error al sincronizar: " + (e.code || e.message));
     });
+    // Resumen diario por equipo: lo lee el dashboard independiente (dashboard.html).
+    guardarResumen(b.rec).catch(() => {});
     showResult(b.rec);
   }
   function showResult(r){
@@ -407,6 +409,19 @@
       // Solo ofrece la importación si el servidor confirma que no hay camiones.
       $("#seedBox").hidden = !(snap.empty && !snap.metadata.fromCache);
     }, err => setStatus("err", "Error de camiones: " + (err.code || err.message)));
+  }
+
+  /* ---------- resumen diario por equipo (alimenta dashboard.html) ---------- */
+  function guardarResumen(rec){
+    const F = firebase.firestore.FieldValue;
+    const id = rec.fecha + "_" + rec.patente.replace(/[\/#\[\]\.\$]/g, "_");
+    return db.collection("resumenes").doc(id).set({
+      fecha: rec.fecha, patente: rec.patente, empresa: rec.empresa || "",
+      revisiones: F.increment(1),
+      no_operar: F.increment(rec.estado === "NO OPERAR" ? 1 : 0),
+      fallas: F.increment((rec.alertas || []).length),
+      ultimo_conductor: rec.conductor || ""
+    }, { merge: true });
   }
 
   /* ---------- sesión ---------- */

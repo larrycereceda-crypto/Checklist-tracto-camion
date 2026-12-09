@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard · Check List Tracto Camión</title>
+<style>
+:root{--teal:#3f97a6;--teal-d:#2b6f7b;--bg:#f4f8f9;--line:#d8e4e7;--mut:#6b7f85;--red:#c0392b;--green:#1e8449}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1d2b2f;background:#fff}
+header{background:var(--teal);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:18px;margin:0;font-weight:500}
+header button{background:none;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:13px}
+.status{padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--line);font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:#999}.dot.on{background:var(--green)}.dot.off{background:#e67e22}.dot.err{background:var(--red)}
+.wrap{padding:16px;max-width:980px;margin:0 auto;display:grid;gap:16px}
+.login{max-width:420px;margin:24px auto;padding:16px;display:grid;gap:12px}
+.login h2{margin:0;color:var(--teal-d);font-size:20px}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+input,select{font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#1d2b2f;width:100%}
+button.p{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:11px;font:inherit;font-size:15px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:#f1f7f8;border-radius:10px;padding:12px}
+.card span{display:block;font-size:13px;color:var(--mut)}
+.card b{font-size:26px;font-weight:500}
+.chart{position:relative;height:280px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;border-top:1px solid var(--line);text-align:left}
+th{background:var(--bg);color:var(--mut);font-weight:500}
+td.n,th.n{text-align:right}
+h3{margin:0 0 8px;font-size:16px;font-weight:500;color:var(--teal-d)}
+.note{font-size:13px;color:var(--mut)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dashboard · Check List Tracto Camión</h1>
+  <button id="logout" class="hidden">Salir</button>
+</header>
+<div class="status"><span class="dot off" id="dot"></span><span id="statusTxt">Cargando…</span></div>
+
+<section id="vLogin" class="login hidden">
+  <h2>Ingreso</h2>
+  <label class="f">Correo<input id="email" type="email" autocomplete="username"></label>
+  <label class="f">Clave<input id="pass" type="password" autocomplete="current-password"></label>
+  <button class="p" id="btnLogin">Ingresar</button>
+  <div class="note" id="loginMsg"></div>
+</section>
+
+<main id="vDash" class="wrap hidden">
+  <div class="filters">
+    <label class="f">Periodo<select id="dTipo"><option value="dia">Día</option><option value="semana">Semana</option><option value="mes">Mes</option><option value="anio">Año</option></select></label>
+    <label class="f">Fecha de referencia<input type="date" id="dVal"></label>
+    <label class="f">Empresa<select id="dEmp"><option value="">Todas</option></select></label>
+  </div>
+
+  <div class="cards">
+    <div class="card"><span>Revisiones</span><b id="dTot">0</b></div>
+    <div class="card"><span>NO OPERAR</span><b id="dNo" style="color:var(--red)">0</b></div>
+    <div class="card"><span>Operativos</span><b id="dOk" style="color:var(--green)">0</b></div>
+    <div class="card"><span>% operativo</span><b id="dPct">—</b></div>
+  </div>
+
+  <div>
+    <h3>NO OPERAR por equipo (top 15)</h3>
+    <div class="chart"><canvas id="chartNo" role="img" aria-label="Barras con revisiones NO OPERAR por equipo en el periodo seleccionado">NO OPERAR por equipo en el periodo.</canvas></div>
+  </div>
+
+  <div>
+    <h3>Detalle por equipo</h3>
+    <div id="tEquipo"></div>
+  </div>
+
+  <div>
+    <h3>Resumen por empresa</h3>
+    <div id="tEmpresa"></div>
+  </div>
+  <p class="note">Los datos salen de los resúmenes diarios que se generan al guardar cada checklist. Revisiones anteriores a esta versión no aparecen aquí.</p>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="firebase-config.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
