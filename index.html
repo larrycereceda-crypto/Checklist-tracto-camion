@@ -25,6 +25,8 @@ button{font:inherit;cursor:pointer}
 .pill{font-size:12px;background:var(--amber);color:#fff;border-radius:999px;padding:2px 8px}
 .login{padding:24px 16px;display:grid;gap:12px;max-width:420px;margin:0 auto}
 .login h2{margin:8px 0 0;color:var(--teal-d);font-size:20px}
+.login .brand{width:220px;max-width:70%;justify-self:center}
+.login .truck{width:260px;max-width:80%;justify-self:center;margin-top:8px}
 .login p{color:var(--mut);font-size:14px;margin:0}
 .field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
 .field input,.field select{font:inherit;font-size:17px;color:var(--ink);border:0;border-bottom:2px solid var(--line);padding:6px 2px;background:transparent;outline:none;width:100%}
@@ -85,11 +87,13 @@ main{padding:0 0 130px}
 
 <!-- Login -->
 <section id="v-login" class="login" hidden>
+  <img class="brand" src="img/logo-minerales-copiapo.png" alt="Minerales Copiapó">
   <h2>Ingreso</h2>
   <p>Use el correo y la clave que le entregó su administrador. Si ya ingresó antes, la app sigue funcionando sin señal.</p>
   <label class="field">Correo<input id="email" type="email" autocomplete="username"></label>
   <label class="field">Clave<input id="pass" type="password" autocomplete="current-password"></label>
   <button class="primary" id="btnLogin">Ingresar</button>
+  <img class="truck" src="img/camion-semirremolque.png" alt="Camión tolva con semirremolque">
   <div class="msg" id="loginMsg"></div>
 </section>
 

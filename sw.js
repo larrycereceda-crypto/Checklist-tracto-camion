@@ -1,12 +1,14 @@
 /* Service worker: la app funciona sin señal. Cachea el shell y los SDK de Firebase. */
-const VERSION = "checklist-v1";
+const VERSION = "checklist-v2";
 const SHELL = [
   "./",
   "./index.html",
   "./app.js",
   "./firebase-config.js",
   "./manifest.json",
-  "./icon.svg"
+  "./icon.svg",
+  "./img/logo-minerales-copiapo.png",
+  "./img/camion-semirremolque.png"
 ];
 const CDN = [
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
