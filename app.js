@@ -461,14 +461,15 @@
     const tb = document.createElement("table");
     const th = tb.createTHead().insertRow();
     ["Ítem", "BUENO", "MALO", "NO APLICA", "OBSERVACIONES"].forEach(t => cell(th, t, "th"));
-    SECTIONS.filter(sec => sec.items && sec.title !== "Fatiga y somnolencia").forEach(sec => {
+    SECTIONS.filter(sec => sec.items).forEach(sec => {
       const g = tb.insertRow(); const gc = cell(g, sec.title, "grp"); gc.colSpan = 5;
       sec.items.forEach(it => {
         const row = tb.insertRow();
         cell(row, it.label, it.crit ? "crit" : "");
         const v = r.items ? r.items[it.k] : undefined;
-        cell(row, v === "bueno" ? "X" : "", "c");
-        cell(row, v === "malo" ? "X" : "", "c");
+        // Respuesta marcada: "malo" o la respuesta de riesgo van en MALO; el resto en BUENO.
+        cell(row, v !== undefined && v !== "na" && !isBad(it, v) ? "X" : "", "c");
+        cell(row, v !== undefined && isBad(it, v) ? "X" : "", "c");
         cell(row, v === "na" ? "X" : "", "c");
         cell(row, "");
       });
