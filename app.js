@@ -101,7 +101,6 @@
   const S = { sec: 0, vals: {}, km: {} };
   let RECS = [];
   let db = null, auth = null, unsubscribe = null, unsubCam = null;
-  let CAMIONES = [];
 
   /* ---------- utilidades ---------- */
   function isBad(it, v){
@@ -314,40 +313,67 @@
   }
 
 
-  /* ---------- catálogo de camiones (empresa, patente, conductor) ---------- */
+  /* ---------- catálogo: empresas, patentes y conductores ---------- */
+  let EMPRESAS = [], PATENTES = [], CONDUCTORES = [], unsubCam = null, addMode = "", catFromCache = true;
   function addOpt(sel, v, t){ const o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o); }
   function clean(v){ return String(v || "").replace(/\s+/g, " ").trim(); }
-  function camId(c){ return (c.empresa + "|" + c.patente + "|" + c.conductor).replace(/[\/#\[\]\.\$]/g, "_"); }
+  function slug(t){ return String(t).replace(/[\/#\[\]\.\$]/g, "_"); }
+  const porNombre = (a, b) => a.localeCompare(b, "es");
   function fillFormSelects(){
     const eSel = $("#empresaIn"), curE = eSel.value;
-    const emps = [...new Set(CAMIONES.map(c => c.empresa))].sort((a, b) => a.localeCompare(b, "es"));
+    const emps = [...EMPRESAS].sort(porNombre);
     eSel.textContent = ""; addOpt(eSel, "", "Seleccione empresa");
     emps.forEach(e => addOpt(eSel, e, e));
     if (emps.includes(curE)) eSel.value = curE;
     const emp = eSel.value;
-    const del = CAMIONES.filter(c => c.empresa === emp);
     const pSel = $("#patenteIn"), cSel = $("#conductorIn"), curP = pSel.value, curC = cSel.value;
-    const pats = [...new Set(del.map(c => c.patente))].sort();
-    const cons = [...new Set(del.map(c => c.conductor))].sort((a, b) => a.localeCompare(b, "es"));
+    const pats = [...new Set(PATENTES.filter(p => p.empresa === emp).map(p => p.patente))].sort();
+    const cons = [...new Set(CONDUCTORES.filter(c => c.empresa === emp).map(c => c.nombre))].sort(porNombre);
     pSel.textContent = ""; addOpt(pSel, "", emp ? "Seleccione patente" : "Primero seleccione empresa");
     pats.forEach(p => addOpt(pSel, p, p));
     if (pats.includes(curP)) pSel.value = curP;
     cSel.textContent = ""; addOpt(cSel, "", emp ? "Seleccione conductor" : "Primero seleccione empresa");
     cons.forEach(c => addOpt(cSel, c, c));
     if (cons.includes(curC)) cSel.value = curC;
-    const dl = $("#listEmpresas"); dl.textContent = "";
-    emps.forEach(e => addOpt(dl, e, e));
   }
-  function addCamion(){
-    $("#camMsg").textContent = "";
-    const empresa = clean($("#nEmpresa").value).toUpperCase();
-    const patente = clean($("#nPatente").value).toUpperCase().replace(/\s/g, "");
-    const conductor = clean($("#nConductor").value).toUpperCase();
-    if (!empresa || !patente || !conductor){ $("#camMsg").textContent = "Complete empresa, patente y conductor."; return; }
-    const c = { empresa, patente, conductor };
-    db.collection(COL_CAM).doc(camId(c)).set({ ...c, creado: new Date().toISOString(), registrado_por: auth.currentUser ? auth.currentUser.email : "" })
-      .then(() => { $("#nPatente").value = ""; $("#nConductor").value = ""; $("#camMsg").textContent = "Camión guardado."; })
-      .catch(e => { $("#camMsg").textContent = "Error: " + (e.code || e.message); });
+  function msg(t){ $("#camMsg").textContent = t; }
+  function openAdd(mode){
+    addMode = mode;
+    $("#addBox").hidden = false;
+    $("#fEmpresaNew").hidden = mode !== "empresa";
+    $("#fEmpresaRef").hidden = mode === "empresa";
+    $("#fPatente").hidden = mode !== "patente";
+    $("#fConductor").hidden = mode !== "conductor";
+    if (mode !== "empresa"){
+      const s = $("#nEmpresaSel"), cur = s.value;
+      s.textContent = ""; addOpt(s, "", "Seleccione empresa");
+      [...EMPRESAS].sort(porNombre).forEach(e => addOpt(s, e, e));
+      if (EMPRESAS.includes(cur)) s.value = cur;
+    }
+    msg("");
+  }
+  function saveDoc(col, id, data, ok, limpiar){
+    db.collection(col).doc(id).set({ ...data, creado: new Date().toISOString(), registrado_por: auth.currentUser ? auth.currentUser.email : "" })
+      .then(() => { limpiar(); msg(ok); })
+      .catch(e => msg("Error: " + (e.code || e.message)));
+  }
+  function guardarAdd(){
+    msg("");
+    if (addMode === "empresa"){
+      const nombre = clean($("#nEmpresa").value).toUpperCase();
+      if (!nombre) return msg("Escriba el nombre de la empresa.");
+      return saveDoc("empresas", slug(nombre), { nombre }, "Empresa guardada.", () => { $("#nEmpresa").value = ""; });
+    }
+    const empresa = $("#nEmpresaSel").value;
+    if (!empresa) return msg("Seleccione la empresa.");
+    if (addMode === "patente"){
+      const patente = clean($("#nPatente").value).toUpperCase().replace(/\s/g, "");
+      if (!/^[A-Z0-9-]{3,10}$/.test(patente)) return msg("Escriba una patente válida (de 3 a 10 letras o números).");
+      return saveDoc("patentes", slug(empresa + "|" + patente), { empresa, patente }, "Patente guardada.", () => { $("#nPatente").value = ""; });
+    }
+    const nombre = clean($("#nConductor").value).toUpperCase();
+    if (!nombre) return msg("Escriba el nombre del conductor.");
+    saveDoc("conductores", slug(empresa + "|" + nombre), { empresa, nombre }, "Conductor guardado.", () => { $("#nConductor").value = ""; });
   }
   /* Separa una línea CSV respetando comillas. */
   function splitCSV(line, sep){
@@ -364,51 +390,66 @@
     out.push(cur);
     return out.map(clean);
   }
-  function parseCamionesCSV(text){
+  function parseCSV(text){
     const lines = text.replace(/^﻿/, "").split(/\r?\n/).filter(l => l.trim());
-    if (lines.length < 2) return { ok: [], omit: 0 };
+    if (lines.length < 2) return { empresas: [], patentes: [], conductores: [], omit: 0 };
     const sep = (lines[0].split(";").length > lines[0].split(",").length) ? ";" : ",";
     const head = splitCSV(lines[0], sep).map(x => x.toUpperCase());
     const iP = head.findIndex(x => x.includes("PATENTE"));
     const iE = head.findIndex(x => x.includes("EMPRESA"));
     const iC = head.findIndex(x => x.includes("CONDUCTOR"));
     if (iP < 0 || iE < 0 || iC < 0) throw new Error("El archivo necesita las columnas PATENTE, EMPRESA y CONDUCTOR.");
-    const ok = [], vistos = new Set(); let omit = 0;
+    const emp = new Set(), pat = new Map(), con = new Map(); let omit = 0;
     lines.slice(1).forEach(l => {
       const f = splitCSV(l, sep);
       const patente = (f[iP] || "").toUpperCase().replace(/\s/g, "");
       const empresa = (f[iE] || "").toUpperCase();
-      const conductor = (f[iC] || "").toUpperCase();
-      if (!empresa || !conductor || !/^[A-Z0-9-]{3,10}$/.test(patente)){ omit++; return; }
-      const c = { empresa, patente, conductor };
-      if (vistos.has(camId(c))){ omit++; return; }
-      vistos.add(camId(c)); ok.push(c);
+      const nombre = (f[iC] || "").toUpperCase();
+      if (!empresa || !nombre || !/^[A-Z0-9-]{3,10}$/.test(patente)){ omit++; return; }
+      emp.add(empresa);
+      pat.set(slug(empresa + "|" + patente), { empresa, patente });
+      con.set(slug(empresa + "|" + nombre), { empresa, nombre });
     });
-    return { ok, omit };
+    return { empresas: [...emp], patentes: [...pat.values()], conductores: [...con.values()], omit };
   }
   async function importarCSV(file){
     $("#seedMsg").textContent = "Leyendo archivo…";
     try {
-      const { ok, omit } = parseCamionesCSV(await file.text());
-      if (!ok.length){ $("#seedMsg").textContent = "No se encontraron camiones válidos en el archivo."; return; }
-      for (let i = 0; i < ok.length; i += 400){
+      const { empresas, patentes, conductores, omit } = parseCSV(await file.text());
+      const ops = [
+        ...empresas.map(n => ["empresas", slug(n), { nombre: n }]),
+        ...patentes.map(p => ["patentes", slug(p.empresa + "|" + p.patente), p]),
+        ...conductores.map(c => ["conductores", slug(c.empresa + "|" + c.nombre), c])
+      ];
+      if (!ops.length){ $("#seedMsg").textContent = "No se encontraron filas válidas en el archivo."; return; }
+      for (let i = 0; i < ops.length; i += 400){
         const b = db.batch();
-        ok.slice(i, i + 400).forEach(c => b.set(db.collection(COL_CAM).doc(camId(c)), { ...c, creado: new Date().toISOString(), registrado_por: "importación" }));
+        ops.slice(i, i + 400).forEach(([col, id, data]) => b.set(db.collection(col).doc(id), { ...data, creado: new Date().toISOString(), registrado_por: "importación" }));
         await b.commit();
       }
-      $("#seedMsg").textContent = "Listo: " + ok.length + " camiones cargados. Filas omitidas: " + omit + ".";
+      $("#seedMsg").textContent = "Listo: " + empresas.length + " empresas, " + patentes.length + " patentes y " + conductores.length + " conductores. Filas omitidas: " + omit + ".";
     } catch (e){
       $("#seedMsg").textContent = "Error: " + (e.message || e.code);
     }
   }
+  function refrescarCatalogo(){
+    fillFormSelects();
+    // Solo ofrece la importación si el servidor confirma que el catálogo está vacío.
+    $("#seedBox").hidden = !(EMPRESAS.length === 0 && PATENTES.length === 0 && CONDUCTORES.length === 0 && !catFromCache);
+  }
   function startCamiones(){
     if (unsubCam) unsubCam();
-    unsubCam = db.collection(COL_CAM).onSnapshot({ includeMetadataChanges: true }, snap => {
-      CAMIONES = snap.docs.map(d => d.data());
-      fillFormSelects();
-      // Solo ofrece la importación si el servidor confirma que no hay camiones.
-      $("#seedBox").hidden = !(snap.empty && !snap.metadata.fromCache);
-    }, err => setStatus("err", "Error de camiones: " + (err.code || err.message)));
+    const fail = err => setStatus("err", "Error de catálogo: " + (err.code || err.message));
+    const u1 = db.collection("empresas").onSnapshot({ includeMetadataChanges: true }, s => {
+      EMPRESAS = s.docs.map(d => d.data().nombre).filter(Boolean); catFromCache = s.metadata.fromCache; refrescarCatalogo();
+    }, fail);
+    const u2 = db.collection("patentes").onSnapshot({ includeMetadataChanges: true }, s => {
+      PATENTES = s.docs.map(d => d.data()); catFromCache = s.metadata.fromCache; refrescarCatalogo();
+    }, fail);
+    const u3 = db.collection("conductores").onSnapshot({ includeMetadataChanges: true }, s => {
+      CONDUCTORES = s.docs.map(d => d.data()); catFromCache = s.metadata.fromCache; refrescarCatalogo();
+    }, fail);
+    unsubCam = () => { u1(); u2(); u3(); };
   }
 
   /* ---------- resumen diario por equipo (alimenta dashboard.html) ---------- */
@@ -468,8 +509,10 @@
     $("#perPt").onchange = refreshHist;
     $("#csv").onclick = copiarCSV;
     $("#empresaIn").onchange = () => { $("#patenteIn").value = ""; $("#conductorIn").value = ""; fillFormSelects(); };
-    $("#toggleAdd").onclick = () => { $("#addBox").hidden = !$("#addBox").hidden; };
-    $("#btnAddCam").onclick = addCamion;
+    $("#addEmp").onclick = () => openAdd("empresa");
+    $("#addPat").onclick = () => openAdd("patente");
+    $("#addCon").onclick = () => openAdd("conductor");
+    $("#btnAddCam").onclick = guardarAdd;
     $("#csvFile").onchange = e => { if (e.target.files[0]) importarCSV(e.target.files[0]); };
     $("#btnLogin").onclick = login;
     $("#pass").onkeydown = e => { if (e.key === "Enter") login(); };
@@ -488,7 +531,7 @@
       } else {
         if (unsubscribe){ unsubscribe(); unsubscribe = null; }
         if (unsubCam){ unsubCam(); unsubCam = null; }
-        CAMIONES = [];
+        EMPRESAS = []; PATENTES = []; CONDUCTORES = [];
         RECS = [];
         showView("login");
         setStatus(navigator.onLine ? "on" : "off", navigator.onLine ? "Ingrese para continuar" : "Sin señal: ingrese cuando tenga conexión");
