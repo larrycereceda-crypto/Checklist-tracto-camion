@@ -165,7 +165,6 @@
     SECTIONS.forEach((s, si) => (s.items || []).forEach(it => { if (!it.optional && S.vals[it.k] === undefined) faltan.push({ si, it }); }));
     if (faltan.length) return { err: "Faltan " + faltan.length + " ítems por responder. Primero: " + faltan[0].it.label, sec: faltan[0].si };
     const alertas = ALL_ITEMS.filter(it => isBad(it, S.vals[it.k])).map(it => it.label);
-    const criticas = ALL_ITEMS.filter(it => it.crit && isBad(it, S.vals[it.k]));
     const avisos = [];
     const now = new Date();
     const user = auth && auth.currentUser ? auth.currentUser.email : "";
@@ -174,7 +173,7 @@
       empresa, patente, marca: $("#marcaIn").value.trim(), modelo: $("#modeloIn").value.trim(), conductor: $("#conductorIn").value,
       tipo: $("#tipoIn").value, fecha: ymd(now), hora: hm(now),
       items: { ...S.vals },
-      estado: criticas.length ? "NO OPERAR" : "OPERATIVO",
+      estado: alertas.length ? "NO OPERAR" : "OPERATIVO",
       alertas, avisos, creado: now.toISOString(), registrado_por: user
     }};
   }
