@@ -3,27 +3,86 @@
   "use strict";
 
   const SECTIONS = [
-    { title: "Estado del vehículo", items: [
-      { k:"luces", label:"Estado de las luces", t:"bm" },
-      { k:"rueda_repuesto", label:"¿Tiene rueda de repuesto o equivalente?", t:"sn", good:"si" },
-      { k:"carroceria", label:"Estado de la carrocería", hint:"Presenta abolladuras, choques, golpes, daños, etc.", t:"bm" },
-      { k:"aire", label:"Estado del sistema del aire acondicionado", t:"bm" },
-      { k:"direccion", label:"Estado dirección", hint:"Con juego, muy dura, crugido, etc.", t:"bm" },
-      { k:"espejos", label:"Estado de los espejos retrovisores", t:"bm" },
-      { k:"cinturones", label:"Cinturones de seguridad - asientos", t:"bm" },
-      { k:"fugas", label:"Fugas aceite/agua", t:"sn", bad:"si" },
-      { k:"tablero", label:"Estado del tablero", hint:"Funcionamiento marcadores", t:"bm" },
-      { k:"vidrios", label:"Estado de los vidrios", hint:"Trizadura, agua parabrisas, etc.", t:"bm" },
-      { k:"alarma", label:"Estado de alarma de retroceso", t:"bm" },
-      { k:"neumaticos", label:"Estado de los neumáticos", hint:"Cortes, desgaste, falta de aire, tuercas sueltas, ausencia o mala colocación del indicador de tuercas", t:"bm" },
-      { k:"cambio_ruedas", label:"¿Ha cambiado las ruedas?", t:"sn", info:true },
-      { k:"frenos", label:"Estado de los frenos", t:"bm" }
+    { title: "Controles críticos", items: [
+      { k:"frenos_servicio", label:"Estado y funcionalidad frenos de servicio", t:"bmna", crit:true },
+      { k:"freno_parqueo", label:"Estado y funcionalidad freno de parqueo", t:"bmna", crit:true },
+      { k:"frenos_aire", label:"Estado y funcionalidad sistema frenos de aire", t:"bmna", crit:true },
+      { k:"direccion", label:"Estado y funcionalidad sistema de dirección", t:"bmna", crit:true },
+      { k:"neu_direccionales", label:"Estado neumáticos direccionales", t:"bmna", crit:true },
+      { k:"neu_traccion", label:"Estado neumáticos de tracción", t:"bmna", crit:true }
     ]},
-    { title: "Accesorios y documentos", items: [
-      { k:"cunas", label:"Estado de las cuñas", t:"bm" },
-      { k:"radio", label:"Estado del radio transmisor", hint:"Opcional, no conteste si no aplica", t:"bm", optional:true },
-      { k:"documentos", label:"Documentos al día", hint:"Revisión técnica, permiso de circulación, seguro obligatorio", t:"sn", good:"si" },
-      { k:"extintor", label:"Estado del extintor", hint:"Recargado, fecha actualizada, sin golpes, etc.", t:"bm" }
+    { title: "Equipamiento de seguridad", items: [
+      { k:"extintor", label:"Extintor", t:"bmna" },
+      { k:"botiquin", label:"Botiquín", t:"bmna" },
+      { k:"triangulo", label:"Triángulo / Conos", t:"bmna" },
+      { k:"chaleco", label:"Chaleco verde reflectante", t:"bmna" },
+      { k:"cinturon", label:"Cinturón de seguridad", t:"bmna" },
+      { k:"cuñas", label:"Juego de cuñas", t:"bmna" },
+      { k:"radio", label:"Radio comunicación", t:"bmna" },
+      { k:"parabrisas", label:"Parabrisas delantero", t:"bmna" },
+      { k:"luneta", label:"Luneta trasera", t:"bmna" },
+      { k:"cinta", label:"Cinta reflectante", t:"bmna" }
+    ]},
+    { title: "Ejes, resortes y neumáticos", items: [
+      { k:"ejes_camion", label:"Ejes de camión (1/2/3)", t:"bmna" },
+      { k:"resortes_camion", label:"Paquete de resortes (camión)", t:"bmna" },
+      { k:"ejes_semi", label:"Ejes de semirremolque (1/2/3)", t:"bmna" },
+      { k:"resortes_semi", label:"Paquete de resortes (semirremolque)", t:"bmna" },
+      { k:"pulmones", label:"Condición pulmones", t:"bmna" },
+      { k:"neu_semi", label:"Neumático semirremolque", t:"bmna" },
+      { k:"neu_repuesto", label:"Neumáticos de repuesto", t:"bmna" }
+    ]},
+    { title: "Luces, sonoros y espejos", items: [
+      { k:"luces_altas", label:"Luces altas y bajas", t:"bmna" },
+      { k:"luz_tablero", label:"Luces de tablero", t:"bmna" },
+      { k:"luz_interna", label:"Luz interna", t:"bmna" },
+      { k:"luz_patente", label:"Luz patente", t:"bmna" },
+      { k:"luz_estac", label:"Luz estacionamiento", t:"bmna" },
+      { k:"luz_emerg", label:"Luces de emergencia", t:"bmna" },
+      { k:"luz_freno", label:"Luces de freno", t:"bmna" },
+      { k:"intermit_del", label:"Intermitentes delanteros", t:"bmna" },
+      { k:"intermit_tras", label:"Intermitentes traseros", t:"bmna" },
+      { k:"luz_retro", label:"Luces de retroceso", t:"bmna" },
+      { k:"bocina", label:"Bocina", t:"bmna" },
+      { k:"alarma", label:"Alarma de retroceso", t:"bmna" },
+      { k:"espejo_izq", label:"Espejo lateral izquierdo", t:"bmna" },
+      { k:"espejo_der", label:"Espejo lateral derecho", t:"bmna" },
+      { k:"espejo_int", label:"Espejo interior", t:"bmna" }
+    ]},
+    { title: "Semirremolque y carpa", items: [
+      { k:"insp_semi", label:"Inspección semirremolque", t:"bmna" },
+      { k:"cierre_compuerta", label:"Cierre compuerta", t:"bmna" },
+      { k:"carpa", label:"Carpa", t:"bmna" },
+      { k:"estado_encarpe", label:"Estado encarpe", t:"bmna" },
+      { k:"auto_encarpe", label:"Sistema de auto encarpe", t:"bmna" },
+      { k:"faldon", label:"Faldón", t:"bmna" },
+      { k:"sist_cierre", label:"Sistemas de cierre", t:"bmna" },
+      { k:"perno_rey", label:"Acople perno rey", t:"bmna" },
+      { k:"patas_apoyo", label:"Inspección patas de apoyo", t:"bmna" }
+    ]},
+    { title: "Sistema hidráulico y enganche", items: [
+      { k:"tapa_hidra", label:"Estado de tapa hidráulica", t:"bmna" },
+      { k:"pomeles", label:"Pomeles portalón", t:"bmna" },
+      { k:"cierre_portalon", label:"Cierre portalón", t:"bmna" },
+      { k:"seguros_mariposa", label:"Seguros tipo mariposa", t:"bmna" },
+      { k:"botella_levante", label:"Botella levante hidráulico", t:"bmna" },
+      { k:"flexibles", label:"Flexibles", t:"bmna" },
+      { k:"conexion_flex", label:"Conexión de flexibles", t:"bmna" },
+      { k:"mangueras", label:"Mangueras", t:"bmna" },
+      { k:"mangueras_aire", label:"Mangueras de aire", t:"bmna" },
+      { k:"acoples", label:"Acoples de conexión", t:"bmna" },
+      { k:"insp_enganche", label:"Inspección sistema de enganche tracto camión / semirremolque", t:"bmna" },
+      { k:"sist_enganche", label:"Sistema de enganche", t:"bmna" },
+      { k:"barra_tensor", label:"Condición estructural barra tensor diferencial trasero", t:"bmna" },
+      { k:"pernos", label:"Pernos y tuercas", t:"bmna" }
+    ]},
+    { title: "Marcadores del tablero", items: [
+      { k:"m_velocidad", label:"Marcador de velocidad", t:"bmna" },
+      { k:"m_revoluciones", label:"Marcador de revoluciones", t:"bmna" },
+      { k:"m_km", label:"Cuenta kilómetros", t:"bmna" },
+      { k:"m_temp", label:"Marcador de temperatura", t:"bmna" },
+      { k:"m_combustible", label:"Marcador de combustible", t:"bmna" },
+      { k:"m_inclin", label:"Inclinómetro", t:"bmna" }
     ]},
     { title: "Kilometrajes", km: true },
     { title: "Fatiga y somnolencia", items: [
@@ -45,7 +104,7 @@
   /* ---------- utilidades ---------- */
   function isBad(it, v){
     if (v === undefined || it.info) return false;
-    if (it.t === "bm") return v === "malo";
+    if (it.t === "bm" || it.t === "bmna") return v === "malo";
     if (it.good) return v === "no";
     if (it.bad) return v === "si";
     return false;
@@ -65,11 +124,12 @@
     const l = document.createElement("div"); l.className = "lbl"; l.textContent = it.label; txt.appendChild(l);
     if (it.hint){ const h = document.createElement("div"); h.className = "hint"; h.textContent = it.hint; txt.appendChild(h); }
     row.appendChild(txt);
-    const opts = it.t === "bm" ? [["malo","Malo"],["bueno","Bueno"]] : [["no","No"],["si","Si"]];
+    const opts = it.t === "bmna" ? [["bueno","Bueno"],["malo","Malo"],["na","No aplica"]]
+               : it.t === "bm" ? [["malo","Malo"],["bueno","Bueno"]] : [["no","No"],["si","Si"]];
     const box = document.createElement("div"); box.className = "opts";
     opts.forEach(([v, lab]) => {
       const b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = lab;
-      if (S.vals[it.k] === v) b.classList.add(it.info ? "sel" : (isBad(it, v) ? "bad" : "good"));
+      if (S.vals[it.k] === v) b.classList.add(it.info ? "sel" : (isBad(it, v) ? "bad" : (v === "na" ? "sel" : "good")));
       b.onclick = () => { S.vals[it.k] = v; row.replaceWith(itemRow(it)); };
       box.appendChild(b);
     });
@@ -111,6 +171,7 @@
   function buildRecord(){
     const patente = $("#patenteIn").value.trim().toUpperCase();
     if (!patente) return { err: "Ingrese la patente o N° interno.", sec: 0 };
+    if (!$("#conductorIn").value.trim()) return { err: "Ingrese el nombre del conductor.", sec: 0 };
     const faltan = [];
     SECTIONS.forEach((s, si) => (s.items || []).forEach(it => { if (!it.optional && S.vals[it.k] === undefined) faltan.push({ si, it }); }));
     if (faltan.length) return { err: "Faltan " + faltan.length + " ítems por responder. Primero: " + faltan[0].it.label, sec: faltan[0].si };
@@ -118,15 +179,17 @@
     const kmA = Number(S.km.km_actual);
     if (S.km.km_actual === undefined || S.km.km_actual === "" || isNaN(kmA)) return { err: "Ingrese el kilometraje actual.", sec: kmIdx };
     const alertas = ALL_ITEMS.filter(it => isBad(it, S.vals[it.k])).map(it => it.label);
+    const criticas = ALL_ITEMS.filter(it => it.crit && isBad(it, S.vals[it.k]));
     const avisos = [];
     if (S.km.km_proxima && kmA >= Number(S.km.km_proxima)) avisos.push("Kilometraje actual igual o superior a la próxima mantención");
     const now = new Date();
     const user = auth && auth.currentUser ? auth.currentUser.email : "";
     return { rec: {
       id: "r" + now.getTime().toString(36) + Math.random().toString(36).slice(2, 7),
-      patente, tipo: $("#tipoIn").value, fecha: ymd(now), hora: hm(now),
+      patente, marca: $("#marcaIn").value.trim(), modelo: $("#modeloIn").value.trim(), conductor: $("#conductorIn").value.trim(),
+      tipo: $("#tipoIn").value, fecha: ymd(now), hora: hm(now),
       items: { ...S.vals }, km: { ...S.km },
-      estado: alertas.length ? "NO OPERAR" : "OPERATIVO",
+      estado: criticas.length ? "NO OPERAR" : "OPERATIVO",
       alertas, avisos, creado: now.toISOString(), registrado_por: user
     }};
   }
@@ -159,7 +222,7 @@
   }
   function resetForm(){
     S.sec = 0; S.vals = {}; S.km = {};
-    $("#patenteIn").value = ""; $("#tipoIn").value = "Diario";
+    $("#patenteIn").value = ""; $("#marcaIn").value = ""; $("#modeloIn").value = ""; $("#conductorIn").value = ""; $("#tipoIn").value = "Diario";
     $("#result").hidden = true; $("#sec").hidden = false; $("#tabs").hidden = false; $("#msg").hidden = false; $("#bar").hidden = false;
     renderSection(); window.scrollTo(0, 0);
   }
@@ -209,11 +272,11 @@
     sel.value = cur;
   }
   function toCSV(){
-    const cols = ["fecha","hora","patente","tipo","estado","alertas","avisos","km_actual","km_ultima","km_proxima","fecha_ultima","registrado_por"];
+    const cols = ["fecha","hora","patente","marca","modelo","conductor","tipo","estado","alertas","avisos","km_actual","km_ultima","km_proxima","fecha_ultima","registrado_por"];
     const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
     const lines = [cols.join(",")];
     RECS.forEach(r => { const k = r.km || {};
-      lines.push([r.fecha, r.hora, r.patente, r.tipo, r.estado, (r.alertas || []).join("; "), (r.avisos || []).join("; "), k.km_actual, k.km_ultima, k.km_proxima, k.fecha_ultima, r.registrado_por].map(q).join(","));
+      lines.push([r.fecha, r.hora, r.patente, r.marca, r.modelo, r.conductor, r.tipo, r.estado, (r.alertas || []).join("; "), (r.avisos || []).join("; "), k.km_actual, k.km_ultima, k.km_proxima, k.fecha_ultima, r.registrado_por].map(q).join(","));
     });
     return lines.join("\n");
   }
