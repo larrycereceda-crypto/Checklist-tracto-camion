@@ -84,7 +84,6 @@
       { k:"m_combustible", label:"Marcador de combustible", t:"bmna" },
       { k:"m_inclin", label:"Inclinómetro", t:"bmna" }
     ]},
-    { title: "Kilometrajes", km: true },
     { title: "Fatiga y somnolencia", items: [
       { k:"f_medico", label:"¿Se encuentra bajo los efectos de algún tratamiento médico que contraindique la conducción u operación de equipos?", t:"sn", bad:"si" },
       { k:"f_sueno", label:"¿Cree que ha dormido lo suficiente para desarrollar su trabajo de manera segura?", t:"sn", good:"si" },
@@ -92,13 +91,12 @@
       { k:"f_animo", label:"¿Se encuentra en buen estado anímico, físico y psicológico para desempeñar sus actividades laborales?", t:"sn", good:"si" }
     ]}
   ];
-  const KM_FIELDS = [["km_actual","Kilometraje actual","number"],["km_ultima","Km última mantención","number"],["km_proxima","Km próxima mantención","number"],["fecha_ultima","Fecha última mantención","date"]];
   const ALL_ITEMS = SECTIONS.flatMap(s => s.items || []);
   const COL = "registros";
   const COL_CAM = "camiones";
 
   const $ = s => document.querySelector(s);
-  const S = { sec: 0, vals: {}, km: {} };
+  const S = { sec: 0, vals: {} };
   let RECS = [];
   let db = null, auth = null, unsubscribe = null, unsubCam = null;
 
@@ -137,18 +135,6 @@
     row.appendChild(box);
     return row;
   }
-  function kmBlock(box){
-    KM_FIELDS.forEach(([k, lab, t]) => {
-      const w = document.createElement("label"); w.className = "field";
-      const s = document.createElement("span"); s.textContent = lab; w.appendChild(s);
-      const i = document.createElement("input"); i.type = t; if (t === "number") i.inputMode = "numeric";
-      i.value = S.km[k] ?? ""; i.oninput = () => S.km[k] = i.value;
-      w.appendChild(i); box.appendChild(w);
-    });
-    const n = document.createElement("p"); n.className = "note";
-    n.textContent = "Las fotos de la ficha de mantención y de las ruedas no se guardan en esta versión.";
-    box.appendChild(n);
-  }
   function renderTabs(){
     const t = $("#tabs"); t.textContent = "";
     SECTIONS.forEach((s, i) => {
@@ -160,7 +146,7 @@
   function renderSection(){
     const s = SECTIONS[S.sec], box = $("#sec"); box.textContent = "";
     const h = document.createElement("h2"); h.className = "sec-title"; h.textContent = (S.sec + 1) + ". " + s.title; box.appendChild(h);
-    if (s.km) kmBlock(box); else s.items.forEach(it => box.appendChild(itemRow(it)));
+    s.items.forEach(it => box.appendChild(itemRow(it)));
     renderTabs();
     const last = S.sec === SECTIONS.length - 1;
     $("#secLabel").textContent = "Sección " + (S.sec + 1) + " de " + SECTIONS.length;
@@ -178,20 +164,16 @@
     const faltan = [];
     SECTIONS.forEach((s, si) => (s.items || []).forEach(it => { if (!it.optional && S.vals[it.k] === undefined) faltan.push({ si, it }); }));
     if (faltan.length) return { err: "Faltan " + faltan.length + " ítems por responder. Primero: " + faltan[0].it.label, sec: faltan[0].si };
-    const kmIdx = SECTIONS.findIndex(s => s.km);
-    const kmA = Number(S.km.km_actual);
-    if (S.km.km_actual === undefined || S.km.km_actual === "" || isNaN(kmA)) return { err: "Ingrese el kilometraje actual.", sec: kmIdx };
     const alertas = ALL_ITEMS.filter(it => isBad(it, S.vals[it.k])).map(it => it.label);
     const criticas = ALL_ITEMS.filter(it => it.crit && isBad(it, S.vals[it.k]));
     const avisos = [];
-    if (S.km.km_proxima && kmA >= Number(S.km.km_proxima)) avisos.push("Kilometraje actual igual o superior a la próxima mantención");
     const now = new Date();
     const user = auth && auth.currentUser ? auth.currentUser.email : "";
     return { rec: {
       id: "r" + now.getTime().toString(36) + Math.random().toString(36).slice(2, 7),
       empresa, patente, marca: $("#marcaIn").value.trim(), modelo: $("#modeloIn").value.trim(), conductor: $("#conductorIn").value,
       tipo: $("#tipoIn").value, fecha: ymd(now), hora: hm(now),
-      items: { ...S.vals }, km: { ...S.km },
+      items: { ...S.vals },
       estado: criticas.length ? "NO OPERAR" : "OPERATIVO",
       alertas, avisos, creado: now.toISOString(), registrado_por: user
     }};
@@ -217,6 +199,8 @@
     if (r.alertas.length){ const ul = document.createElement("ul"); r.alertas.forEach(a => { const li = document.createElement("li"); li.textContent = a; ul.appendChild(li); }); card.appendChild(ul); }
     if (r.avisos.length){ const ul = document.createElement("ul"); r.avisos.forEach(a => { const li = document.createElement("li"); li.textContent = a; ul.appendChild(li); }); card.appendChild(ul); }
     box.appendChild(card);
+    const pb = document.createElement("button"); pb.className = "save"; pb.textContent = "Descargar PDF";
+    pb.onclick = () => printChecklist(r); box.appendChild(pb);
     const m = document.createElement("p"); m.className = "note";
     m.textContent = navigator.onLine ? "Guardado. Se sincroniza ahora con la nube." : "Guardado en el equipo. Se sincronizará cuando haya señal.";
     box.appendChild(m);
@@ -226,7 +210,7 @@
     box.hidden = false;
   }
   function resetForm(){
-    S.sec = 0; S.vals = {}; S.km = {};
+    S.sec = 0; S.vals = {};
     $("#empresaIn").value = ""; $("#patenteIn").value = ""; $("#marcaIn").value = ""; $("#modeloIn").value = ""; $("#conductorIn").value = ""; $("#tipoIn").value = "Diario";
     fillFormSelects();
     $("#result").hidden = true; $("#sec").hidden = false; $("#tabs").hidden = false; $("#msg").hidden = false; $("#bar").hidden = false;
@@ -278,11 +262,11 @@
     sel.value = cur;
   }
   function toCSV(){
-    const cols = ["fecha","hora","empresa","patente","marca","modelo","conductor","tipo","estado","alertas","avisos","km_actual","km_ultima","km_proxima","fecha_ultima","registrado_por"];
+    const cols = ["fecha","hora","empresa","patente","marca","modelo","conductor","tipo","estado","alertas","avisos","registrado_por"];
     const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
     const lines = [cols.join(",")];
-    RECS.forEach(r => { const k = r.km || {};
-      lines.push([r.fecha, r.hora, r.empresa, r.patente, r.marca, r.modelo, r.conductor, r.tipo, r.estado, (r.alertas || []).join("; "), (r.avisos || []).join("; "), k.km_actual, k.km_ultima, k.km_proxima, k.fecha_ultima, r.registrado_por].map(q).join(","));
+    RECS.forEach(r => { 
+      lines.push([r.fecha, r.hora, r.empresa, r.patente, r.marca, r.modelo, r.conductor, r.tipo, r.estado, (r.alertas || []).join("; "), (r.avisos || []).join("; "), r.registrado_por].map(q).join(","));
     });
     return lines.join("\n");
   }
@@ -450,6 +434,35 @@
       CONDUCTORES = s.docs.map(d => d.data()); catFromCache = s.metadata.fromCache; refrescarCatalogo();
     }, fail);
     unsubCam = () => { u1(); u2(); u3(); };
+  }
+
+  /* ---------- PDF: vista de impresión (el diálogo permite "Guardar como PDF") ---------- */
+  function printChecklist(r){
+    const box = $("#printArea"); box.textContent = "";
+    const h = document.createElement("h2"); h.textContent = "Check List Tracto Camión"; box.appendChild(h);
+    const t = document.createElement("table");
+    [["Empresa", r.empresa], ["Patente / N° interno", r.patente], ["Marca", r.marca], ["Modelo", r.modelo],
+     ["Conductor", r.conductor], ["Fecha", r.fecha], ["Hora", r.hora], ["Tipo", r.tipo], ["Estado", r.estado]]
+      .forEach(([k, v]) => { const tr = t.insertRow(); const a = tr.insertCell(); a.textContent = k; a.style.fontWeight = "bold"; tr.insertCell().textContent = v || ""; });
+    box.appendChild(t);
+    const etiq = { bueno: "Bueno", malo: "Malo", na: "No aplica", si: "Sí", no: "No" };
+    SECTIONS.forEach(sec => {
+      if (!sec.items) return;
+      const h3 = document.createElement("h3"); h3.textContent = sec.title; box.appendChild(h3);
+      const tb = document.createElement("table");
+      sec.items.forEach(it => {
+        const tr = tb.insertRow();
+        tr.insertCell().textContent = it.label;
+        const v = r.items ? r.items[it.k] : undefined;
+        tr.insertCell().textContent = v === undefined ? "—" : (etiq[v] || v);
+      });
+      box.appendChild(tb);
+    });
+    const p = document.createElement("p");
+    p.textContent = "Alertas: " + ((r.alertas || []).length ? r.alertas.join("; ") : "ninguna");
+    box.appendChild(p);
+    if ((r.avisos || []).length){ const p2 = document.createElement("p"); p2.textContent = "Avisos: " + r.avisos.join("; "); box.appendChild(p2); }
+    window.print();
   }
 
   /* ---------- resumen diario por equipo (alimenta dashboard.html) ---------- */
