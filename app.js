@@ -436,32 +436,55 @@
     unsubCam = () => { u1(); u2(); u3(); };
   }
 
-  /* ---------- PDF: vista de impresión (el diálogo permite "Guardar como PDF") ---------- */
+  /* ---------- PDF: formato del checklist oficial (vista de impresión; "Guardar como PDF") ---------- */
   function printChecklist(r){
     const box = $("#printArea"); box.textContent = "";
-    const h = document.createElement("h2"); h.textContent = "Check List Tracto Camión"; box.appendChild(h);
-    const t = document.createElement("table");
-    [["Empresa", r.empresa], ["Patente / N° interno", r.patente], ["Marca", r.marca], ["Modelo", r.modelo],
-     ["Conductor", r.conductor], ["Fecha", r.fecha], ["Hora", r.hora], ["Tipo", r.tipo], ["Estado", r.estado]]
-      .forEach(([k, v]) => { const tr = t.insertRow(); const a = tr.insertCell(); a.textContent = k; a.style.fontWeight = "bold"; tr.insertCell().textContent = v || ""; });
-    box.appendChild(t);
-    const etiq = { bueno: "Bueno", malo: "Malo", na: "No aplica", si: "Sí", no: "No" };
-    SECTIONS.forEach(sec => {
-      if (!sec.items) return;
-      const h3 = document.createElement("h3"); h3.textContent = sec.title; box.appendChild(h3);
-      const tb = document.createElement("table");
+    const cell = (tr, txt, cls) => { const c = tr.insertCell(); c.textContent = txt || ""; if (cls) c.className = cls; return c; };
+    const cab = document.createElement("table");
+    let tr = cab.insertRow();
+    const tit = cell(tr, "CHECK LIST TRACTO CAMIÓN - SEMIREMOLQUE", "tit"); tit.rowSpan = 4;
+    cell(tr, "Revisión: 04");
+    tr = cab.insertRow(); cell(tr, "Cod: CAT-PR-REG-A26-01");
+    tr = cab.insertRow(); cell(tr, "Fecha Revisión: Noviembre 2026");
+    box.appendChild(cab);
+
+    const campos = document.createElement("table");
+    [["Empresa", r.empresa], ["Marca del equipo", r.marca], ["Modelo del equipo", r.modelo],
+     ["Número interno / patente", r.patente], ["Fecha de revisión", r.fecha], ["Hora de revisión", r.hora]]
+      .forEach(([k, v]) => { const t2 = campos.insertRow(); cell(t2, k, "lbl"); cell(t2, v); });
+    box.appendChild(campos);
+
+    const p0 = document.createElement("p"); p0.className = "nota";
+    p0.textContent = "Marque según corresponda: Bueno / Si · Malo / No · N/A: No aplica. CONDICIÓN NO OPERAR: si los ítems de controles críticos están regular o malo, el equipo queda fuera de servicio hasta su intervención.";
+    box.appendChild(p0);
+
+    const tb = document.createElement("table");
+    const th = tb.createTHead().insertRow();
+    ["Ítem", "BUENO", "MALO", "NO APLICA", "OBSERVACIONES"].forEach(t => cell(th, t, "th"));
+    SECTIONS.filter(sec => sec.items && sec.title !== "Fatiga y somnolencia").forEach(sec => {
+      const g = tb.insertRow(); const gc = cell(g, sec.title, "grp"); gc.colSpan = 5;
       sec.items.forEach(it => {
-        const tr = tb.insertRow();
-        tr.insertCell().textContent = it.label;
+        const row = tb.insertRow();
+        cell(row, it.label, it.crit ? "crit" : "");
         const v = r.items ? r.items[it.k] : undefined;
-        tr.insertCell().textContent = v === undefined ? "—" : (etiq[v] || v);
+        cell(row, v === "bueno" ? "X" : "", "c");
+        cell(row, v === "malo" ? "X" : "", "c");
+        cell(row, v === "na" ? "X" : "", "c");
+        cell(row, "");
       });
-      box.appendChild(tb);
     });
-    const p = document.createElement("p");
-    p.textContent = "Alertas: " + ((r.alertas || []).length ? r.alertas.join("; ") : "ninguna");
-    box.appendChild(p);
-    if ((r.avisos || []).length){ const p2 = document.createElement("p"); p2.textContent = "Avisos: " + r.avisos.join("; "); box.appendChild(p2); }
+    box.appendChild(tb);
+
+    const fin = document.createElement("table");
+    tr = fin.insertRow();
+    cell(tr, "¿Se encuentra operativo?", "lbl");
+    cell(tr, "SI " + (r.estado === "OPERATIVO" ? "X" : ""), "c");
+    cell(tr, "NO " + (r.estado === "NO OPERAR" ? "X" : ""), "c");
+    tr = fin.insertRow(); const nota = cell(tr, "Nota. Si el equipo no se encuentra operativo, no utilizar, etiquetar fuera de servicio y dar aviso a supervisor"); nota.colSpan = 3;
+    tr = fin.insertRow(); cell(tr, "Realizado por (refiere conductor): " + (r.conductor || ""), "lbl"); cell(tr, "Firma", "lbl").colSpan = 2;
+    box.appendChild(fin);
+
+    if ((r.alertas || []).length){ const pa = document.createElement("p"); pa.className = "nota"; pa.textContent = "Fallas registradas: " + r.alertas.join("; "); box.appendChild(pa); }
     window.print();
   }
 

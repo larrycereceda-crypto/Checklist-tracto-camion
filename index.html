@@ -79,10 +79,15 @@ main{padding:0 0 130px}
 @media print{
   body *{visibility:hidden}
   #printArea,#printArea *{visibility:visible}
-  #printArea{display:block;position:absolute;left:0;top:0;width:100%;color:#000;font-size:12px}
-  #printArea table{width:100%;border-collapse:collapse;margin-bottom:8px}
-  #printArea td{border:1px solid #999;padding:3px 5px}
-  #printArea h3{font-size:13px;margin:10px 0 4px}
+  #printArea{display:block;position:absolute;left:0;top:0;width:100%;color:#000;font-family:Georgia,serif;font-size:11px}
+  #printArea table{width:100%;border-collapse:collapse;margin-bottom:6px}
+  #printArea td,#printArea th{border:1px solid #000;padding:3px 5px;vertical-align:middle}
+  #printArea .tit{font-size:14px;font-weight:bold;text-align:center}
+  #printArea .lbl{font-weight:bold;width:32%}
+  #printArea .th,#printArea .grp{background:#8a3b1c;color:#fff;font-weight:bold;text-align:center}
+  #printArea .c{text-align:center;width:9%;font-weight:bold}
+  #printArea .crit{font-weight:bold;color:#a32d2d}
+  #printArea .nota{font-size:10px;margin:4px 0}
 }
 </style>
 </head>
