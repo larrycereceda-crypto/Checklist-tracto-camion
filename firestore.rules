@@ -11,5 +11,14 @@ service cloud.firestore {
       // Los registros son evidencia: no se editan ni se borran desde la app.
       allow update, delete: if false;
     }
+    // Catálogo de empresas, patentes y conductores.
+    match /camiones/{id} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+        && request.resource.data.empresa is string && request.resource.data.empresa.size() > 0
+        && request.resource.data.patente is string && request.resource.data.patente.size() > 0
+        && request.resource.data.conductor is string && request.resource.data.conductor.size() > 0;
+      allow delete: if false;
+    }
   }
 }

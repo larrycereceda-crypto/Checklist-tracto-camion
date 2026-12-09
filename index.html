@@ -97,14 +97,32 @@ main{padding:0 0 130px}
 
 <main>
   <section id="v-form" hidden>
+    <div id="seedBox" class="patente" hidden>
+      <label class="field" style="grid-column:1/-1">Listado de camiones (CSV con columnas PATENTE, EMPRESA y CONDUCTOR)<input type="file" id="csvFile" accept=".csv,text/csv"></label>
+      <span class="note" id="seedMsg" style="margin:0;grid-column:1/-1"></span>
+    </div>
     <div class="patente">
-      <label class="field">Patente / N° interno<input id="patenteIn" autocomplete="off" autocapitalize="characters"></label>
+      <label class="field">Empresa<select id="empresaIn"></select></label>
+      <label class="field">Patente / N° interno<select id="patenteIn"></select></label>
       <label class="field">Marca<input id="marcaIn" autocomplete="off"></label>
       <label class="field">Modelo<input id="modeloIn" autocomplete="off"></label>
-      <label class="field" style="grid-column:1/-1">Conductor<input id="conductorIn" autocomplete="off"></label>
+      <label class="field" style="grid-column:1/-1">Conductor<select id="conductorIn"></select></label>
       <label class="field">Tipo de control
         <select id="tipoIn"><option>Diario</option><option>Semanal</option><option>Mensual</option><option>Anual</option></select>
       </label>
+    </div>
+    <div class="patente" style="grid-template-columns:1fr">
+      <button type="button" class="save" id="toggleAdd" style="margin:0;background:#fff;color:var(--teal-d);border:1px solid var(--teal)">+ Agregar camión</button>
+    </div>
+    <div class="patente" id="addBox" hidden>
+      <label class="field">Empresa<input id="nEmpresa" list="listEmpresas" autocomplete="off"></label>
+      <label class="field">Patente<input id="nPatente" autocomplete="off" autocapitalize="characters"></label>
+      <label class="field" style="grid-column:1/-1">Conductor<input id="nConductor" autocomplete="off"></label>
+      <div style="grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button type="button" class="save" id="btnAddCam" style="margin:0">Guardar camión</button>
+        <span class="note" id="camMsg" style="margin:0"></span>
+      </div>
+      <datalist id="listEmpresas"></datalist>
     </div>
     <div class="tabs" id="tabs"></div>
     <div id="sec"></div>

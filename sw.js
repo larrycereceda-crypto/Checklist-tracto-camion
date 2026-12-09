@@ -1,5 +1,5 @@
 /* Service worker: la app funciona sin señal. Cachea el shell y los SDK de Firebase. */
-const VERSION = "checklist-v3";
+const VERSION = "checklist-v4";
 const SHELL = [
   "./",
   "./index.html",
