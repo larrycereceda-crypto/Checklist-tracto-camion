@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Solo usuarios autenticados (cuentas creadas por el administrador).
+    match /registros/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.patente is string
+        && request.resource.data.patente.size() > 0
+        && request.resource.data.estado in ['OPERATIVO', 'NO OPERAR'];
+      // Los registros son evidencia: no se editan ni se borran desde la app.
+      allow update, delete: if false;
+    }
+  }
+}

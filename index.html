@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3f97a6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Check List Tracto Camión</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{--teal:#3f97a6;--teal-d:#2b7480;--ink:#333;--mut:#6b7780;--line:#e3e7ea;--red:#d64541;--green:#2e9e6a;--amber:#d89a1e;--bg:#f4f6f7}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff;font-size:16px}
+header{background:var(--teal);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header h1{font-size:19px;margin:0;font-weight:500}
+header button{background:none;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:13px}
+button{font:inherit;cursor:pointer}
+.status{font-size:13px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);background:#f1f5f6;color:var(--mut)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.dot.on{background:var(--green)} .dot.off{background:var(--amber)} .dot.err{background:var(--red)}
+.pill{font-size:12px;background:var(--amber);color:#fff;border-radius:999px;padding:2px 8px}
+.login{padding:24px 16px;display:grid;gap:12px;max-width:420px;margin:0 auto}
+.login h2{margin:8px 0 0;color:var(--teal-d);font-size:20px}
+.login p{color:var(--mut);font-size:14px;margin:0}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.field input,.field select{font:inherit;font-size:17px;color:var(--ink);border:0;border-bottom:2px solid var(--line);padding:6px 2px;background:transparent;outline:none;width:100%}
+.field input:focus,.field select:focus{border-bottom-color:var(--teal)}
+.primary{background:var(--teal);color:#fff;border:0;border-radius:10px;padding:14px;font-size:17px;width:100%}
+.patente{padding:14px 16px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs button{flex:0 0 auto;border:0;background:none;padding:14px 14px;color:var(--mut);font-size:14px;text-transform:uppercase;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--teal-d);border-bottom-color:var(--teal);font-weight:600}
+main{padding:0 0 130px}
+.sec-title{font-size:17px;font-weight:600;color:var(--teal-d);margin:16px 16px 6px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.itxt{flex:1;min-width:0}
+.lbl{font-size:16px;line-height:1.3}
+.hint{font-size:14px;color:var(--teal);margin-top:4px;line-height:1.3}
+.opts{display:flex;gap:8px;flex:0 0 auto}
+.opt{min-width:64px;padding:9px 10px;border:2px solid #9aa5ab;border-radius:10px;background:#fff;color:#555;font-size:15px}
+.opt.good{border-color:var(--green);background:var(--green);color:#fff}
+.opt.bad{border-color:var(--red);background:var(--red);color:#fff}
+.opt.sel{border-color:var(--teal-d);background:var(--teal-d);color:#fff}
+.fields{padding:8px 16px;display:grid;gap:12px}
+.note{font-size:13px;color:var(--mut);margin:12px 16px}
+.msg{margin:12px 16px;color:var(--red);font-size:15px}
+.bar{position:fixed;left:0;right:0;bottom:56px;background:#fff;border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;align-items:center}
+.bar .mid{flex:1;background:var(--teal);color:#fff;border:0;border-radius:10px;padding:13px;font-size:16px}
+.bar .arr{width:56px;height:48px;background:var(--teal);color:#fff;border:0;border-radius:10px;font-size:20px}
+.bar button:disabled{opacity:.35}
+.bottom{position:fixed;left:0;right:0;bottom:0;height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#fafafa;border-top:1px solid var(--line);display:flex}
+.bottom button{flex:1;border:0;background:none;color:#8a949a;font-size:13px}
+.bottom button.on{color:var(--teal-d);font-weight:600}
+.save{margin:16px;width:calc(100% - 32px);background:var(--teal);color:#fff;border:0;border-radius:10px;padding:15px;font-size:17px}
+.result{margin:16px;border-radius:14px;padding:20px;color:#fff;text-align:center}
+.result.ok{background:var(--green)} .result.no{background:var(--red)}
+.result h2{margin:0 0 6px;font-size:26px}
+.result ul{text-align:left;margin:12px 0 0;padding-left:20px;font-size:15px}
+.card-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px 16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;background:var(--bg)}
+.card b{display:block;font-size:22px;font-weight:600}
+.card span{font-size:12px;color:var(--mut)}
+.rec{display:flex;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);align-items:center}
+.rec .meta{font-size:13px;color:var(--mut)}
+.rec .pt{font-weight:600}
+.badge{font-size:12px;font-weight:700;padding:5px 9px;border-radius:999px;color:#fff;white-space:nowrap}
+.badge.ok{background:var(--green)} .badge.no{background:var(--red)}
+.badge.pend{background:var(--amber);margin-left:4px}
+.empty{padding:24px 16px;color:var(--mut);text-align:center}
+.tools{padding:12px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools .btn-sec{border:1px solid var(--teal);background:#fff;color:var(--teal-d);border-radius:8px;padding:8px 12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Check List Tracto Camión</h1>
+  <button id="logout" hidden>Salir</button>
+</header>
+<div class="status" id="statusBar"><span><span class="dot off" id="dot"></span><span id="statusTxt">Cargando…</span></span><span class="pill" id="pendingPill" hidden>0 pendientes</span></div>
+
+<!-- Login -->
+<section id="v-login" class="login" hidden>
+  <h2>Ingreso</h2>
+  <p>Use el correo y la clave que le entregó su administrador. Si ya ingresó antes, la app sigue funcionando sin señal.</p>
+  <label class="field">Correo<input id="email" type="email" autocomplete="username"></label>
+  <label class="field">Clave<input id="pass" type="password" autocomplete="current-password"></label>
+  <button class="primary" id="btnLogin">Ingresar</button>
+  <div class="msg" id="loginMsg"></div>
+</section>
+
+<main>
+  <section id="v-form" hidden>
+    <div class="patente">
+      <label class="field">Patente / N° interno<input id="patenteIn" autocomplete="off" autocapitalize="characters"></label>
+      <label class="field">Tipo de control
+        <select id="tipoIn"><option>Diario</option><option>Semanal</option><option>Mensual</option><option>Anual</option></select>
+      </label>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div id="sec"></div>
+    <div class="msg" id="msg" role="alert"></div>
+    <button class="save" id="save" hidden>Guardar checklist</button>
+    <div id="result" hidden></div>
+  </section>
+
+  <section id="v-hist" hidden>
+    <div class="patente">
+      <label class="field">Periodo
+        <select id="perTipo"><option value="dia">Día</option><option value="semana">Semana</option><option value="mes">Mes</option><option value="anio">Año</option></select>
+      </label>
+      <label class="field">Fecha de referencia<input type="date" id="perVal"></label>
+      <label class="field" style="grid-column:1/-1">Patente<select id="perPt"><option value="">Todas</option></select></label>
+    </div>
+    <div class="card-row">
+      <div class="card"><b id="cTot">0</b><span>Revisiones</span></div>
+      <div class="card"><b id="cNo" style="color:var(--red)">0</b><span>NO OPERAR</span></div>
+      <div class="card"><b id="cOk" style="color:var(--green)">0</b><span>Operativos</span></div>
+      <div class="card"><b id="cPct">—</b><span>% operativo</span></div>
+    </div>
+    <div class="tools"><button class="btn-sec" id="csv">Copiar CSV</button><span class="note" id="csvMsg" style="margin:0"></span></div>
+    <div id="list"></div>
+  </section>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <button class="arr" id="prev" aria-label="Sección anterior">←</button>
+  <button class="mid" id="secLabel">Sección 1 de 4</button>
+  <button class="arr" id="next" aria-label="Sección siguiente">→</button>
+</div>
+
+<nav class="bottom" id="bottomNav" hidden>
+  <button id="navForm" class="on">Checklist</button>
+  <button id="navHist">Historial</button>
+</nav>
+
+<!-- Firebase (SDK compat, cacheado por el service worker) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+<script>
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
